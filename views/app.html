@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laboratorio de Cifrado</title>
+  <link rel="stylesheet" href="../styles/main.css" />
+  <script type="module" src="../JS/main.js"></script>
+</head>
+<body>
+  <div id="app-shell" class="app-shell">
+    <header class="hero-card">
+      <div class="hero-copy">
+        <p class="eyebrow">Criptografía · Demo</p>
+        <h1>Laboratorio de Cifrado</h1>
+        <p class="hero-text">
+          Selecciona un algoritmo, carga un archivo .txt y genera el texto cifrado.
+        </p>
+      </div>
+
+      <form id="cipherForm" class="algorithm-form" autocomplete="off">
+        <div class="field">
+          <label for="algorithmSelect">Algoritmo</label>
+          <select id="algorithmSelect">
+            <option value="">Seleccionar...</option>
+            <option value="caesar">César</option>
+            <option value="vigenere">Vigenère</option>
+            <option value="trivium">TRIVIUM</option>
+          </select>
+        </div>
+
+        <div id="algorithmControls" class="algorithm-controls">
+          <div id="caesarControls" class="field hidden">
+            <label for="caesarShift">Corrimiento</label>
+            <input id="caesarShift" type="number" min="0" max="27" step="1" value="3" />
+            <small>Alfabeto español con ñ (27 letras).</small>
+          </div>
+
+          <div id="vigenereControls" class="field hidden">
+            <label for="vigenereKey">Clave</label>
+            <input id="vigenereKey" type="text" placeholder="Ej: CLAVE" />
+            <small>Se ignoran caracteres que no sean letras del alfabeto español.</small>
+          </div>
+
+          <div id="triviumControls" class="field hidden info-box">
+            <strong>TRIVIUM</strong>
+            <small>Configuración con clave interna e IV fijos.</small>
+          </div>
+        </div>
+      </form>
+    </header>
+
+    <main class="workspace">
+      <section class="panel">
+        <div class="panel-header">
+          <h2>Entrada</h2>
+          <p>Cargar un archivo <code>.txt</code> con texto plano.</p>
+        </div>
+
+        <input id="fileInput" class="file-input" type="file" accept=".txt,text/plain" />
+        <button
+            id="clearFileBtn"
+            type="button"
+            class="secondary-btn"
+            disabled
+        >
+            Descartar archivo
+        </button>
+        <p id="fileStatus" class="status">Ningún archivo cargado todavía.</p>
+
+        <label class="textarea-label" for="plainText">Contenido del archivo</label>
+        <textarea id="plainText" readonly placeholder="Aquí se mostrará el contenido del archivo..."></textarea>
+
+        <button id="encryptBtn" class="primary-btn" type="button" disabled>
+          Cifrar
+        </button>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <h2>Salida</h2>
+          <p>Texto cifrado.</p>
+        </div>
+
+        <label class="textarea-label" for="cipherText">Texto cifrado</label>
+        <textarea id="cipherText" readonly placeholder="El resultado aparecerá aquí..."></textarea>
+
+        <div class="actions">
+          <button id="exportBtn" class="secondary-btn" type="button" disabled>
+            Exportar .txt
+          </button>
+          <button id="entropyBtn" class="secondary-btn" type="button" disabled>
+            Calcular entropía
+          </button>
+        </div>
+
+        <div class="entropy-box">
+          <span class="entropy-label">Entropía:</span>
+          <strong id="entropyValue">—</strong>
+        </div>
+
+        <p id="outputStatus" class="status">Esperando un cifrado.</p>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
