@@ -2,6 +2,7 @@ import { encryptCaesar } from "./algorithms/caesar.js";
 import { encryptVigenere } from "./algorithms/vigenere.js";
 import { Trivium } from "./algorithms/trivium.js";
 import { calculateShannonEntropy } from "./utils/entropy.js";
+import { measureExecution } from "./utils/timer.js";
 
 const app = document.getElementById("app-shell");
 const algorithmSelect = document.getElementById("algorithmSelect");
@@ -19,6 +20,7 @@ const encryptBtn = document.getElementById("encryptBtn");
 const exportBtn = document.getElementById("exportBtn");
 const entropyBtn = document.getElementById("entropyBtn");
 const entropyValue = document.getElementById("entropyValue");
+const timeValue = document.getElementById("timeValue");
 const outputStatus = document.getElementById("outputStatus");
 
 const state = {
@@ -62,6 +64,7 @@ function resetCipherOutput() {
   state.cipherText = "";
   cipherTextArea.value = "";
   entropyValue.textContent = "—";
+  timeValue.textContent = "—";
   refreshButtons();
 }
 
@@ -172,6 +175,7 @@ function clearLoadedFile() {
 
   fileStatus.textContent = "Ningún archivo cargado todavía.";
   entropyValue.textContent = "—";
+  timeValue.textContent = "—";
 
   clearFileBtn.disabled = true;
 
@@ -186,22 +190,43 @@ function encryptContent() {
   }
 
   let result = "";
+  let elapsed = 0;
 
   try {
-    if (state.algorithm === "caesar") {
-      result = encryptCaesar(state.plainText, Number(caesarShiftInput.value));
-    } else if (state.algorithm === "vigenere") {
-      result = encryptVigenere(state.plainText, vigenereKeyInput.value);
-    } else if (state.algorithm === "trivium") {
-      const trivium = new Trivium();
-      result = trivium.encrypt(state.plainText);
-    } else {
+    const execution = measureExecution(() => {
+
+      if (state.algorithm === "caesar") {
+        return encryptCaesar(
+          state.plainText,
+          Number(caesarShiftInput.value)
+        );
+      }
+
+      if (state.algorithm === "vigenere") {
+        return encryptVigenere(
+          state.plainText,
+          vigenereKeyInput.value
+        );
+      }
+
+      if (state.algorithm === "trivium") {
+        const trivium = new Trivium();
+        return trivium.encrypt(state.plainText);
+      }
+
       throw new Error("Algoritmo no reconocido.");
-    }
+
+    });
+
+    result = execution.result;
+    elapsed = execution.elapsed;
+
+    const micros = elapsed * 1000;
 
     state.cipherText = result;
     cipherTextArea.value = result;
     entropyValue.textContent = "—";
+    timeValue.textContent = `${elapsed.toFixed(3)} ms (${micros.toFixed(0)} µs)`;
 
     setStatus("Cifrado generado correctamente.");
     refreshButtons();
